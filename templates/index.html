@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Prediction App - Enhanced</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            --warning-gradient: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --shadow-primary: 0 10px 30px rgba(102, 126, 234, 0.3);
+            --shadow-hover: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            color: var(--text-dark) !important;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.8rem 1.2rem !important;
+        }
+
+        .navbar-nav .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover::after {
+            width: 80%;
+            left: 10%;
+        }
+
+        .container-fluid {
+            padding: 2rem 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px;
+            box-shadow: var(--shadow-primary);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .card-header h3, .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-body {
+            padding: 2.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: all 0.4s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+            background: var(--primary-gradient);
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-control, .form-select {
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            transition: all 0.3s ease;
+            font-size: 1.05rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .alert {
+            border-radius: 20px;
+            border: none;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(212, 237, 218, 0.9) 0%, rgba(195, 230, 203, 0.9) 100%);
+            color: #155724;
+            border: 1px solid rgba(195, 230, 203, 0.5);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(248, 215, 218, 0.9) 0%, rgba(245, 198, 203, 0.9) 100%);
+            color: #721c24;
+            border: 1px solid rgba(245, 198, 203, 0.5);
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, rgba(204, 231, 255, 0.9) 0%, rgba(179, 217, 255, 0.9) 100%);
+            color: #0c5460;
+            border: 1px solid rgba(179, 217, 255, 0.5);
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, rgba(255, 243, 205, 0.9) 0%, rgba(255, 234, 167, 0.9) 100%);
+            color: #856404;
+            border: 1px solid rgba(255, 234, 167, 0.5);
+        }
+
+        .stats-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-gradient);
+            transition: all 0.5s ease;
+        }
+
+        .stats-card:hover::before {
+            left: 0;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .stats-card i {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .stats-card h4 {
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .stats-card p {
+            color: var(--text-light);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+            position: relative;
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            letter-spacing: -1px;
+        }
+
+        .hero-section p {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            height: 100%;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--secondary-gradient);
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+        }
+
+        .feature-card:hover::after {
+            width: 80%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .feature-card i {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-card h4 {
+            color: white;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: rgba(255,255,255,0.8);
+            line-height: 1.6;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .prediction-table {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .table thead {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .table th {
+            border: none;
+            padding: 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .table td {
+            border: none;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 1.05rem;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner-border {
+            width: 4rem;
+            height: 4rem;
+            border-width: 0.4em;
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 2rem;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke: var(--primary-gradient);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            animation: progress 2s ease-in-out infinite;
+        }
+
+        @keyframes progress {
+            0% { stroke-dashoffset: 283; }
+            50% { stroke-dashoffset: 75; }
+            100% { stroke-dashoffset: 283; }
+        }
+
+        .upload-area {
+            border: 3px dashed rgba(102, 126, 234, 0.3);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area:hover {
+            border-color: rgba(102, 126, 234, 0.6);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+            
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .container-fluid {
+                padding: 1rem 0;
+            }
+            
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .floating-icons {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(255,255,255,0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .risk-meter {
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(90deg, #4CAF50 0%, #FFC107 50%, #1d53f7 100%);
+            border-radius: 10px;
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .risk-indicator {
+            position: absolute;
+            top: -5px;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid #333;
+            transition: left 0.5s ease;
+        }
+        
+    </style>
+</head>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Prediction App - Enhanced</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --danger-gradient: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            --warning-gradient: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --text-dark: #2d3748;
+            --text-light: #718096;
+            --shadow-primary: 0 10px 30px rgba(102, 126, 234, 0.3);
+            --shadow-hover: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            color: var(--text-dark) !important;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.8rem 1.2rem !important;
+        }
+
+        .navbar-nav .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background: var(--primary-gradient);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover::after {
+            width: 80%;
+            left: 10%;
+        }
+
+        .container-fluid {
+            padding: 2rem 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 24px;
+            box-shadow: var(--shadow-primary);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .card-header h3, .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-body {
+            padding: 2.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 40px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: all 0.4s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn-primary:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.6);
+            background: var(--primary-gradient);
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-control, .form-select {
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            transition: all 0.3s ease;
+            font-size: 1.05rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+            background: rgba(255,255,255,0.95);
+        }
+
+        .alert {
+            border-radius: 20px;
+            border: none;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, rgba(212, 237, 218, 0.9) 0%, rgba(195, 230, 203, 0.9) 100%);
+            color: #155724;
+            border: 1px solid rgba(195, 230, 203, 0.5);
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, rgba(248, 215, 218, 0.9) 0%, rgba(245, 198, 203, 0.9) 100%);
+            color: #721c24;
+            border: 1px solid rgba(245, 198, 203, 0.5);
+        }
+
+        .alert-info {
+            background: linear-gradient(135deg, rgba(204, 231, 255, 0.9) 0%, rgba(179, 217, 255, 0.9) 100%);
+            color: #0c5460;
+            border: 1px solid rgba(179, 217, 255, 0.5);
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, rgba(255, 243, 205, 0.9) 0%, rgba(255, 234, 167, 0.9) 100%);
+            color: #856404;
+            border: 1px solid rgba(255, 234, 167, 0.5);
+        }
+
+        .stats-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-gradient);
+            transition: all 0.5s ease;
+        }
+
+        .stats-card:hover::before {
+            left: 0;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .stats-card i {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .stats-card h4 {
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .stats-card p {
+            color: var(--text-light);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 4rem 0;
+            color: white;
+            position: relative;
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            letter-spacing: -1px;
+        }
+
+        .hero-section p {
+            font-size: 1.3rem;
+            margin-bottom: 2.5rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .feature-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+            height: 100%;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--secondary-gradient);
+            transition: all 0.4s ease;
+            transform: translateX(-50%);
+        }
+
+        .feature-card:hover::after {
+            width: 80%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .feature-card i {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-card h4 {
+            color: white;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: rgba(255,255,255,0.8);
+            line-height: 1.6;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .prediction-table {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .table thead {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .table th {
+            border: none;
+            padding: 1.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .table td {
+            border: none;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            font-size: 1.05rem;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner-border {
+            width: 4rem;
+            height: 4rem;
+            border-width: 0.4em;
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 2rem;
+        }
+
+        .progress-ring circle {
+            fill: none;
+            stroke: var(--primary-gradient);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            animation: progress 2s ease-in-out infinite;
+        }
+
+        @keyframes progress {
+            0% { stroke-dashoffset: 283; }
+            50% { stroke-dashoffset: 75; }
+            100% { stroke-dashoffset: 283; }
+        }
+
+        .upload-area {
+            border: 3px dashed rgba(102, 126, 234, 0.3);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area:hover {
+            border-color: rgba(102, 126, 234, 0.6);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.5rem;
+            }
+            
+            .card-body {
+                padding: 1.5rem;
+            }
+            
+            .container-fluid {
+                padding: 1rem 0;
+            }
+            
+            .stats-card {
+                margin-bottom: 1rem;
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .floating-icons {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            color: rgba(255,255,255,0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .risk-meter {
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(90deg, #4CAF50 0%, #FFC107 50%, #F44336 100%);
+            border-radius: 10px;
+            position: relative;
+            margin: 1rem 0;
+        }
+
+        .risk-indicator {
+            position: absolute;
+            top: -5px;
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            border: 3px solid #333;
+            transition: left 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Icons -->
+    <div class="floating-icons">
+        <i class="floating-icon fas fa-chart-line" style="top: 10%; left: 10%; animation-delay: 0s;"></i>
+        <i class="floating-icon fas fa-coins" style="top: 20%; right: 20%; animation-delay: 1s;"></i>
+        <i class="floating-icon fas fa-chart-bar" style="bottom: 30%; left: 15%; animation-delay: 2s;"></i>
+        <i class="floating-icon fas fa-analytics" style="top: 60%; right: 10%; animation-delay: 3s;"></i>
+        <i class="floating-icon fas fa-chart-pie" style="bottom: 10%; right: 30%; animation-delay: 4s;"></i>
+    </div>
+
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-chart-line me-2"></i>
+                INSIGHT! 
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showHome()">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showAnalysis()">
+                            <i class="fas fa-chart-area me-1"></i>Analysis
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showAbout()">
+                            <i class="fas fa-info-circle me-1"></i>About
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div style="margin-top: 80px;">
+        <div class="container-fluid">
+            <!-- Home Page -->
+            <div id="home-page">
+                <div class="hero-section">
+                    <div class="container">
+                        <h1 class="animate-fade-in">
+                            <i class="fas fa-robot me-3"></i>
+                            Welcome to INSIGHT!
+                        </h1>
+                        <p class="animate-fade-in">INtegrated System for Index Guidance and Hybrid Technology</p>
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="row mb-5">
+                        <div class="col-md-4 mb-4">
+                            <div class="feature-card animate-slide-up">
+                                <i class="fas fa-brain"></i>
+                                <h4>Hybrid Model</h4>
+                                <p>An optimized fusion of Fuzzy Time Series and LSTM designed to capture complex patterns in stocks price time series data</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="feature-card animate-slide-up" style="animation-delay: 0.2s;">
+                                <i class="fas fa-shield-virus"></i>
+                                <h4>Risk Analysis</h4>
+                                <p>Value at Risk Estimation Powered by Over 1000 Monte Carlo Simulations</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="feature-card animate-slide-up" style="animation-delay: 0.4s;">
+                                <i class="fas fa-chart-line"></i>
+                                <h4>Interactive Visualization</h4>
+                                <p>An interactive dashboard featuring real-time charts, correlation heatmaps, and predictive confidence intervals</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row justify-content-center">
+                        <div class="col-lg-10">
+                            <div class="card animate-fade-in">
+                                <div class="card-header">
+                                    <h3>
+                                        <i class="fas fa-cloud-upload-alt me-2"></i>
+                                        Upload & Analyze Stocks Data
+                                    </h3>Upload Your Data Here
+                                </div>
+                                <div class="card-body">
+                                    <div id="message-box" class="alert" style="display: none;" role="alert"></div>
+                                    <form id="prediction-form" method="POST" enctype="multipart/form-data">
+                                        <div class="upload-area" id="upload-area">
+                                            <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color: rgba(102, 126, 234, 0.6);"></i>
+                                            <h5>Drag & Drop CSV File atau Click to Browse</h5>
+                                            <p class="text-muted">Supported formats : CSV File with "Close" column</p>
+                                            <input type="file" class="form-control" id="file" name="file" accept=".csv" required style="display: none;">
+                                            <button type="button" class="btn btn-primary mt-3" onclick="document.getElementById('file').click()">
+                                                <i class="fas fa-folder-open me-2"></i>Choose File
+                                            </button>
+                                            <p id="file-name-display" class="mt-2 text-muted"></p>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-4 mb-4">
+                                                <label for="capital" class="form-label">
+                                                    <span class="me-2">Rp</span>
+                                                    Investment Capital
+                                                </label>
+                                                <input type="text" class="form-control" id="capital" name="capital" 
+                                                       value="10.000" required>
+                                            </div>
+                                            <div class="col-md-4 mb-4">
+                                                <label for="prediction-days" class="form-label">
+                                                    <i class="fas fa-calendar-alt me-2"></i>
+                                                    Prediction Days
+                                                </label>
+                                                <select class="form-select" id="prediction-days" name="prediction-days">
+                                                    <option value="5" selected>5 Days</option>
+                                                    <option value="10">10 Days</option>
+                                                    <option value="15">15 Days</option>
+                                                    <option value="30">30 Days</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-4 mb-4">
+                                                <label for="confidence-level" class="form-label">
+                                                    <i class="fas fa-percentage me-2"></i>
+                                                    Confidence Level
+                                                </label>
+                                                <select class="form-select" id="confidence-level" name="confidence-level">
+                                                    <option value="90">90%</option>
+                                                    <option value="95" selected>95%</option>
+                                                    <option value="99">99%</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="text-center">
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="fas fa-rocket me-2"></i>
+                                                Start Analysis
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    <div class="loading" id="loading">
+                                        <svg class="progress-ring">
+                                            <circle cx="60" cy="60" r="45"></circle>
+                                        </svg>
+                                        <h4>Processing in Progress...</h4>
+                                        <p>Analyzing patterns, running simulations, and generating predictions</p>
+                                        <div class="progress" style="height: 8px; margin-top: 2rem;">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                                 style="width: 0%; background: var(--primary-gradient);" id="progress-bar"></div>
+                                        </div>
+                                        <p class="mt-2" id="progress-text">Initializing...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Page -->
+            <div id="analysis-page" style="display: none;">
+                <div class="container">
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card animate-fade-in">
+                                <div class="card-header">
+                                    <h3>
+                                        <i class="fas fa-analytics me-2"></i>
+                                        Advanced Stock Analysis Dashboard
+                                    </h3>
+                                </div>
+                                <div class="card-body text-center">
+                                    <button class="btn btn-primary me-2" onclick="showHome()">
+                                        <i class="fas fa-arrow-left me-2"></i>Back to Home
+                                    </button>
+                                    <button class="btn btn-success me-2" onclick="downloadReport()">
+                                        <i class="fas fa-download me-2"></i>Download Report
+                                    </button>
+                                    <button class="btn btn-danger" onclick="resetAnalysis()">
+                                        <i class="fas fa-redo me-2"></i>New Analysis
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Dashboard -->
+                    <div class="row mb-4" id="stats-dashboard">
+                        <!-- Stats will be populated here -->
+                         <div id="analysis-result"></div>
+                    </div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="chart-container bg-white p-4 rounded shadow-sm">
+            <h5><i class="fas fa-chart-area me-2"></i>Price Prediction Forecast</h5>
+            <canvas id="predictionChart" height="100"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="chart-container bg-white p-4 rounded shadow-sm">
+            <h5><i class="fas fa-chart-pie me-2"></i>Risk Distribution</h5>
+            <canvas id="riskChart" height="200"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.querySelector("form");
+        const loading = document.querySelector(".loading");
+        const messageBox = document.getElementById("message-box");
+        const el = document.getElementById('capital');
+
+        el.addEventListener('input', function (e) {
+            const input = e.target;
+            const oldValue = input.value;
+
+            const selStart = input.selectionStart;
+
+            let digitsLeft = 0;
+            for (let i = 0; i < selStart; i++) {
+            if (/\d/.test(oldValue[i])) digitsLeft++;
+            }
+
+            const digits = oldValue.replace(/\D/g, '');
+
+            if (!digits) {
+            input.value = '';
+            return;
+            }
+
+            const formatted = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+            input.value = formatted;
+
+            let newPos = formatted.length;
+            if (digitsLeft <= digits.length) {
+            let seen = 0;
+            for (let i = 0; i < formatted.length; i++) {
+                if (/\d/.test(formatted[i])) seen++;
+                if (seen >= digitsLeft) { newPos = i + 1; break; }
+            }
+            }
+
+            input.setSelectionRange(newPos, newPos);
+        });
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+            loading.style.display = "block";
+            messageBox.style.display = "none";
+            messageBox.className = "alert";
+
+            try {
+                const response = await fetch("/analyze", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+                loading.style.display = "none";
+
+                if (data.status === "fail") {
+                    messageBox.classList.add("alert-danger");
+                    messageBox.innerHTML = `<i class="fas fa-times-circle me-2"></i>${data.error}`;
+                    messageBox.style.display = "block";
+                    return;
+                }
+
+                messageBox.classList.add("alert-success");
+                messageBox.innerHTML = `<i class="fas fa-check-circle me-2"></i>File berhasil diunggah dan diproses.`;
+                messageBox.style.display = "block";
+
+                document.getElementById("home-page").style.display = "none";
+                document.getElementById("analysis-page").style.display = "block";
+
+                const resultHTML = `
+                    <div class="card mt-4 animate-fade-in">
+                        <div class="card-body">
+                            <h4><i class="fas fa-chart-line me-2"></i>Hasil Prediksi</h4>
+                            <p><strong>Modal Investasi:</strong> Rp ${data.capital_amount}</p>
+                            <p><strong>Value at Risk (VaR):</strong> Rp ${data.var_amount}</p>
+
+                            <div class="table-responsive mt-4">
+                                <table class="table prediction-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Hari</th>
+                                            <th>Harga Prediksi (Rp)</th>
+                                        </tr>
+                                    </thead>
+                                <tbody>
+                                    ${data.predicted_data.map((val, idx) => `
+                                    <tr>
+                                        <td>${data.labels[idx]}</td>
+                                        <td>Rp ${Number(val).toLocaleString('id-ID', {
+                                            minimumFractionDigits: 0,
+                                            maximumFractionDigits: 0,
+                                            useGrouping: true
+                                        })}</td>
+                                    </tr>
+                                    `).join("")}
+
+                                </tbody>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById("analysis-result").innerHTML = resultHTML;
+                let riskChart;
+                let predictionChart;
+
+                if (predictionChart) {
+                    predictionChart.destroy();
+                }
+
+                const ctx = document.getElementById('predictionChart').getContext('2d');
+                predictionChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: "Predicted Price",
+                            data: data.predicted_data,
+                            borderColor: "rgba(75, 192, 192, 1)",
+                            backgroundColor: "rgba(75, 192, 192, 0.2)",
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'top' }
+                        }
+                    }
+                });
+
+                if (riskChart) {
+                    riskChart.destroy();
+                }
+
+                const riskCtx = document.getElementById('riskChart').getContext('2d');
+                const riskValues = data.risk_data;
+                const numBins = 20;
+                const minVal = Math.min(...riskValues);
+                const maxVal = Math.max(...riskValues);
+                const binSize = (maxVal - minVal) / numBins;
+                const bins = new Array(numBins).fill(0);
+
+                riskValues.forEach(val => {
+                    let idx = Math.floor((val - minVal) / binSize);
+                    if (idx >= numBins) idx = numBins - 1;
+                    bins[idx]++;
+                });
+
+                const binLabels = bins.map((_, i) => {
+                    const from = (minVal + i * binSize).toFixed(0);
+                    const to = (minVal + (i + 1) * binSize).toFixed(0);
+                    return `Rp ${from} - ${to}`;
+                });
+
+                riskChart = new Chart(riskCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: binLabels,
+                        datasets: [{
+                            label: 'Distribusi Simulasi Nilai Akhir',
+                            data: bins,
+                            backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false },
+                            title: {
+                                display: true,
+                                text: 'Risk Distribution (Monte Carlo Simulation)'
+                            }
+                        },
+                        scales: {
+                            x: { ticks: { autoSkip: false } },
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                loading.style.display = "none";
+                messageBox.classList.add("alert-danger");
+                messageBox.innerHTML = `<i class="fas fa-times-circle me-2"></i>Gagal mengirim data ke server.`;
+                messageBox.style.display = "block";
+                console.error("Fetch error:", error);
+            }
+        });
+    });
+    function downloadReport() {
+        window.open("/download-report", "_blank")
+    }
+    
+    function showHome() {
+        document.getElementById("analysis-page").style.display = "none";
+        document.getElementById("home-page").style.display = "block";
+        window.scrollTo(0, 0)
+    }
+    
+    function resetAnalysis() {
+        document.getElementById("analysis-page").style.display = "none";
+        document.getElementById("home-page").style.display = "block";
+        document.getElementById("prediction-form").reset();
+        document.getElementById("file-name-display").innerText = "";
+        document.getElementById("message-box").style.display = "none";
+        window.scrollTo(0, 0)
+    }
+    </script>
+</body>
+</html>
+
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Script to Render the Charts -->
+
+
+<!-- Tambahkan Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
